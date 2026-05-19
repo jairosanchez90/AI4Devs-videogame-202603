@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<title>Burger Rain — Cyberpunk Arcade</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="cabinet" id="cabinet">
+
+  <!-- TOP HUD -->
+  <div class="hud top">
+    <div class="player-tag hud-block">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <div class="avatar"></div>
+        <div>
+          <div class="label label-yellow">PLAYER 1</div>
+          <div class="value" id="hud-score">0012750</div>
+        </div>
+      </div>
+      <div class="hearts" id="hearts"></div>
+    </div>
+    <div class="hud-block" style="text-align:center;">
+      <div class="label label-red">HI-SCORE</div>
+      <div class="value" id="hud-hiscore">0100000</div>
+    </div>
+    <div class="hud-block" style="text-align:center;">
+      <div class="label label-green">LEVEL</div>
+      <div class="value" id="hud-level">01</div>
+    </div>
+    <div class="hud-block" style="text-align:right;">
+      <div class="label label-yellow" style="text-align:right;">TIME</div>
+      <div class="value" id="hud-time">00</div>
+    </div>
+  </div>
+
+  <!-- STAGE -->
+  <div class="stage" id="stage">
+    <canvas id="game" width="800" height="1000"></canvas>
+    <canvas id="game-player" width="800" height="1000" style="position:absolute; inset:0; width:100%; height:100%; pointer-events:none; image-rendering:auto; z-index:5;"></canvas>
+    <div class="crt"></div>
+    <div class="scan-flicker"></div>
+    <div class="dmg-flash" id="dmg-flash"></div>
+
+    <div class="combo-pop" id="combo-pop">
+      <div><span class="x">COMBO</span> <span id="combo-n">x2</span></div>
+      <div class="m" id="combo-mult">+50% PTS</div>
+    </div>
+
+    <div class="powerups" id="powerups"></div>
+
+    <div class="event-banner" id="event-banner">!! TOXIC STORM !!</div>
+
+    <div class="xp-track"><div class="xp-fill" id="xp-fill"></div></div>
+
+    <!-- TITLE SCREEN -->
+    <div class="overlay title" id="screen-title">
+      <div class="art"></div>
+      <div class="vignette"></div>
+      <div class="corner-tag tl">▸ INSERT COIN</div>
+      <div class="corner-tag tr">© 2099 NEON ARCADE</div>
+      <div class="corner-tag bl">VER 1.0.4</div>
+      <div class="corner-tag br">★ SUDOLANG ★</div>
+
+      <div class="title-stack">
+        <div class="sub-logo">▣ CYBER ARCADE PRESENTS ▣</div>
+        <div class="logo">BURGER<br/><span class="rain">RAIN</span></div>
+        <div class="sub-logo" style="color:var(--neon-pink); margin-top:4px;">SURVIVE THE NEON STORM</div>
+      </div>
+
+      <div class="prompt-bottom">
+        <div class="press-start">▶ PRESS  SPACE  TO  START ◀</div>
+        <div class="legend">
+          <div><span class="k">←</span><span class="k">→</span> MOVER</div>
+          <div><span class="k" style="padding:4px 12px;">SPACE</span> COMER</div>
+          <div><span class="k">P</span> PAUSA</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LEVEL UP -->
+    <div class="overlay levelup hidden" id="screen-levelup">
+      <div class="panel">
+        <div class="heading">★ LEVEL UP ★</div>
+        <div class="sub" id="levelup-sub">CHOOSE AN UPGRADE</div>
+        <div class="cards" id="levelup-cards"></div>
+      </div>
+    </div>
+
+    <!-- GAME OVER -->
+    <div class="overlay gameover hidden" id="screen-gameover">
+      <div class="panel">
+        <div class="big">GAME OVER</div>
+        <div class="stats">
+          <div class="stat"><div class="l">FINAL SCORE</div><div class="v" id="go-score">0</div></div>
+          <div class="stat"><div class="l">SURVIVED</div><div class="v" id="go-time">0s</div></div>
+          <div class="stat"><div class="l">MAX COMBO</div><div class="v" id="go-combo">x0</div></div>
+          <div class="stat"><div class="l">LEVEL</div><div class="v" id="go-level">1</div></div>
+        </div>
+        <div class="retry">▶ PRESS SPACE TO RETRY ◀</div>
+      </div>
+    </div>
+
+    <!-- PAUSE -->
+    <div class="overlay hidden" id="screen-pause" style="background: rgba(5,3,16,0.78);">
+      <div style="font-size:36px; color:var(--neon-yellow); letter-spacing:6px; text-shadow:4px 4px 0 #2a1a00, 0 0 24px rgba(255,212,0,.6);">‖ PAUSED ‖</div>
+      <div style="margin-top:18px; font-size:10px; color:#fff; letter-spacing:3px;">PRESS P TO RESUME</div>
+    </div>
+  </div>
+
+  <!-- BOTTOM HUD -->
+  <div class="hud bottom">
+    <div class="hud-block">
+      <div class="label label-yellow">VIDAS</div>
+      <div class="hearts" id="hearts-bottom"></div>
+    </div>
+    <div class="hud-block">
+      <div class="label label-yellow">PUNTOS</div>
+      <div class="value" id="hud-points">0000000</div>
+    </div>
+    <div class="controls-bar">
+      <div class="small">
+        <span style="color:var(--neon-yellow); letter-spacing:3px;">CONTROLES</span>
+        <div class="arrows">
+          <span>←</span><span>→</span>
+        </div>
+        <span class="sub">MOVER</span>
+      </div>
+      <div class="small">
+        <span style="opacity:0; font-size:1px;">.</span>
+        <span class="key">ESPACIO</span>
+        <span class="sub">COMER</span>
+      </div>
+    </div>
+    <div class="burger-counts">
+      <div class="row"><span id="cnt-normal">x 0</span> <canvas class="mini" id="mini-normal" width="32" height="24"></canvas></div>
+      <div class="row"><span id="cnt-toxic">x 0</span> <canvas class="mini" id="mini-toxic" width="32" height="24"></canvas></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Tweaks panel toggle button (also shows when host toggles edit mode) -->
+<button class="tweaks-toggle" id="tweaks-toggle">TWEAKS</button>
+<div class="tweaks" id="tweaks">
+  <h3>★ TWEAKS ★</h3>
+  <div class="row">
+    <label>SPAWN RATE</label>
+    <input type="range" min="0.3" max="3" step="0.1" value="1" id="tw-spawn"/>
+    <span class="v" id="tw-spawn-v">1.0</span>
+  </div>
+  <div class="row">
+    <label>FALL SPEED</label>
+    <input type="range" min="0.5" max="3" step="0.1" value="1" id="tw-speed"/>
+    <span class="v" id="tw-speed-v">1.0</span>
+  </div>
+  <div class="row">
+    <label>TOXIC %</label>
+    <input type="range" min="0" max="0.6" step="0.05" value="0.2" id="tw-toxic"/>
+    <span class="v" id="tw-toxic-v">20%</span>
+  </div>
+  <div class="row">
+    <label>RAIN FX</label>
+    <select id="tw-rain">
+      <option value="heavy">HEAVY</option>
+      <option value="medium" selected>MEDIUM</option>
+      <option value="off">OFF</option>
+    </select>
+  </div>
+  <div class="row">
+    <label>CRT</label>
+    <select id="tw-crt">
+      <option value="on" selected>ON</option>
+      <option value="off">OFF</option>
+    </select>
+  </div>
+  <div class="row">
+    <label>SCREEN</label>
+    <select id="tw-screen">
+      <option value="game">GAME</option>
+      <option value="title">TITLE</option>
+      <option value="levelup">LEVEL UP</option>
+      <option value="gameover">GAME OVER</option>
+    </select>
+  </div>
+  <div class="row">
+    <button id="tw-reset">RESET</button>
+    <button id="tw-godmode">GODMODE</button>
+  </div>
+</div>
+
+<script src="game.js"></script>
+</body>
+</html>
